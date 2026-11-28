@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéVault - Coleções</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div class="page-header-info">
+                <h1 class="page-title">📦 Coleções</h1>
+                <p class="page-subtitle">Gerencie as expansões e coleções de cartas Pokémon</p>
+            </div>
+            <a th:href="@{/colecoes/novo}" class="pixel-btn pixel-btn-primary">+ Nova Coleção</a>
+        </div>
+
+        <!-- Mensagens flash com R da Equipe Rocket se for erro -->
+        <div th:if="${mensagemErro}" class="pixel-alert pixel-alert-rocket">
+            <svg class="rocket-icon" viewBox="0 0 36 36">
+                <rect width="36" height="36" rx="4" fill="#181818" stroke="#E52521" stroke-width="2"/>
+                <path d="M 8 6 L 22 6 C 26 6 28 8 28 12 C 28 16 26 18 22 18 L 16 18 L 16 20 L 26 30 L 20 30 L 12 21 L 12 30 L 8 30 Z M 13 10 L 13 15 L 20 15 C 22 15 23 14 23 12.5 C 23 11 22 10 20 10 Z" fill="#E52521"/>
+            </svg>
+            <div class="alert-text">
+                <strong>EQUIPE ROCKET ADVERTE:</strong>
+                <span th:text="${mensagemErro}">Mensagem de erro</span>
+            </div>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="pixel-alert pixel-alert-success" th:text="${mensagemSucesso}"></div>
+
+        <!-- Estado vazio -->
+        <div th:if="${#lists.isEmpty(colecoes)}" class="empty-state">
+            <span class="empty-icon">📭</span>
+            <p class="empty-text">Nenhuma coleção cadastrada no momento.</p>
+            <a th:href="@{/colecoes/novo}" class="pixel-btn pixel-btn-primary">Criar primeira coleção</a>
+        </div>
+
+        <!-- Tabela de coleções -->
+        <div th:if="${!#lists.isEmpty(colecoes)}" class="table-wrapper">
+            <table class="pixel-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Descrição</th>
+                        <th>Lançamento</th>
+                        <th style="text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="col : ${colecoes}">
+                        <td th:text="'#' + ${col.id}">#1</td>
+                        <td style="font-weight: bold; color: var(--blue);" th:text="${col.nome}">Base Set</td>
+                        <td th:text="${col.descricao != null && !col.descricao.isEmpty()} ? ${col.descricao} : '-'">Descrição</td>
+                        <td th:text="${col.dataLancamento != null} ? ${#temporals.format(col.dataLancamento, 'dd/MM/yyyy')} : '-'">01/01/1999</td>
+                        <td>
+                            <div class="table-actions" style="justify-content: center;">
+                                <a th:href="@{/colecoes/editar/{id}(id=${col.id})}" class="pixel-btn pixel-btn-warning pixel-btn-sm">Editar</a>
+                                <form th:action="@{/colecoes/excluir/{id}(id=${col.id})}" method="post" style="display: contents;">
+                                    <button type="submit"
+                                            class="pixel-btn pixel-btn-danger pixel-btn-sm btn-excluir"
+                                            th:data-nome="${col.nome}">
+                                        Excluir
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/script.js}"></script>
+
+</body>
+</html>

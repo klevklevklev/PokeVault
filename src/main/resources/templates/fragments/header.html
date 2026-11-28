@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <header th:fragment="header">
+        <nav class="pixel-nav">
+            <a th:href="@{/dashboard}" class="nav-brand">
+                <span class="pokeball-css"></span>
+                <span><span class="brand-poke">Poké</span><span class="brand-vault">Vault</span></span>
+            </a>
+
+            <div class="nav-links">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <a th:href="@{/colecoes}">Coleções</a>
+                <a th:href="@{/cartas}">Cartas</a>
+                <a th:href="@{/minhas-cartas}">Minhas Cartas</a>
+                <a th:href="@{/configuracoes}">⚙️ Config</a>
+            </div>
+
+            <div class="user-badge" th:if="${session.usuarioLogado != null}">
+                <span>🎒 <strong th:text="${session.usuarioLogado.nomeUsuario}">Treinador</strong></span>
+                <a th:href="@{/logout}" class="logout-btn" title="Sair da Conta">Sair [X]</a>
+            </div>
+        </nav>
+    </header>
+</body>
+</html>

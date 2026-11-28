@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéVault - Formulário de Coleção</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div class="page-header-info">
+                <h1 class="page-title" th:text="${colecao.id == null} ? '➕ Nova Coleção' : '✏️ Editar Coleção'">Coleção</h1>
+                <p class="page-subtitle">Preencha as informações da coleção de cartas</p>
+            </div>
+            <a th:href="@{/colecoes}" class="pixel-btn">⬅ Voltar</a>
+        </div>
+
+        <!-- Alerta com o R da Equipe Rocket se houver erro -->
+        <div th:if="${mensagemErro}" class="pixel-alert pixel-alert-rocket">
+            <svg class="rocket-icon" viewBox="0 0 36 36">
+                <rect width="36" height="36" rx="4" fill="#181818" stroke="#E52521" stroke-width="2"/>
+                <path d="M 8 6 L 22 6 C 26 6 28 8 28 12 C 28 16 26 18 22 18 L 16 18 L 16 20 L 26 30 L 20 30 L 12 21 L 12 30 L 8 30 Z M 13 10 L 13 15 L 20 15 C 22 15 23 14 23 12.5 C 23 11 22 10 20 10 Z" fill="#E52521"/>
+            </svg>
+            <div class="alert-text">
+                <strong>EQUIPE ROCKET ADVERTE:</strong>
+                <span th:text="${mensagemErro}">Erro ao salvar coleção</span>
+            </div>
+        </div>
+
+        <div class="pixel-card">
+            <h2 class="pixel-card-title">Dados da Coleção</h2>
+
+            <form th:action="@{/colecoes/salvar}" th:object="${colecao}" method="post" class="pixel-form">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label for="nome">Nome da Coleção *</label>
+                    <input type="text" id="nome" th:field="*{nome}" class="pixel-input" placeholder="Ex: Base Set, Scarlet & Violet" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" th:field="*{descricao}" class="pixel-input" placeholder="Detalhes sobre esta expansão..." rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="dataLancamento">Data de Lançamento</label>
+                    <input type="date" id="dataLancamento" th:field="*{dataLancamento}" class="pixel-input" />
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="pixel-btn pixel-btn-primary">💾 Salvar Coleção</button>
+                    <a th:href="@{/colecoes}" class="pixel-btn">Cancelar</a>
+                </div>
+            </form>
+        </div>
+
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/script.js}"></script>
+
+</body>
+</html>

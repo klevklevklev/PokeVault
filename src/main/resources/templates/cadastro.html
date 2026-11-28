@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéVault - Registro de Novo Treinador</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <main class="container">
+        <div class="auth-wrapper" style="max-width: 520px;">
+            <div class="auth-card">
+                <div class="auth-header-strip"></div>
+
+                <div style="text-align: center; margin-bottom: 12px;">
+                    <span class="pokeball-css" style="width: 28px; height: 28px;"></span>
+                </div>
+
+                <h1 class="auth-title">NOVO TREINADOR</h1>
+                <p class="auth-subtitle">Crie seu passe oficial para o PokéVault</p>
+
+                <!-- Alerta Equipe Rocket em caso de erro -->
+                <div th:if="${mensagemErro}" class="pixel-alert pixel-alert-rocket">
+                    <svg class="rocket-icon" viewBox="0 0 36 36">
+                        <rect width="36" height="36" rx="4" fill="#181818" stroke="#E52521" stroke-width="2"/>
+                        <path d="M 8 6 L 22 6 C 26 6 28 8 28 12 C 28 16 26 18 22 18 L 16 18 L 16 20 L 26 30 L 20 30 L 12 21 L 12 30 L 8 30 Z M 13 10 L 13 15 L 20 15 C 22 15 23 14 23 12.5 C 23 11 22 10 20 10 Z" fill="#E52521"/>
+                    </svg>
+                    <div class="alert-text">
+                        <strong>EQUIPE ROCKET ADVERTE:</strong>
+                        <span th:text="${mensagemErro}">Erro no cadastro</span>
+                    </div>
+                </div>
+
+                <form th:action="@{/cadastrar}" method="post" id="formCadastro">
+                    <div class="form-group">
+                        <label for="nomeUsuario">Nome de Treinador (Usuário) *</label>
+                        <input type="text" id="nomeUsuario" name="nomeUsuario" th:value="${formNomeUsuario}" class="pixel-input" placeholder="Ex: Red, Misty, Brock" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="senha">Senha de Acesso *</label>
+                        <input type="password" id="senha" name="senha" class="pixel-input" placeholder="Digite uma senha forte..." required />
+                        <div class="password-requirements">
+                            <span>🔑 <strong>Regras da Senha:</strong></span>
+                            <span>• Mínimo 6 caracteres</span>
+                            <span>• Pelo menos 1 letra MAIÚSCULA</span>
+                            <span>• Pelo menos 1 letra minúscula</span>
+                            <span>• Pelo menos 1 caractere especial (!@#$%^&*)</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cpf">CPF *</label>
+                        <input type="text" id="cpf" name="cpf" th:value="${formCpf}" class="pixel-input" placeholder="000.000.000-00" maxlength="14" required />
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px;">
+                        <div class="form-group">
+                            <label for="estado">Estado *</label>
+                            <select id="estado" name="estado" class="pixel-input" required>
+                                <option value="">Estado...</option>
+                                <option th:each="e : ${estados}" 
+                                        th:value="${e.sigla}" 
+                                        th:text="${e.sigla} + ' - ' + ${e.nome}"
+                                        th:selected="${e.sigla == formEstado}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cidade">Cidade *</label>
+                            <select id="cidade" name="cidade" class="pixel-input" required>
+                                <option value="">Selecione o Estado primeiro...</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 24px;">
+                        <button type="submit" class="pixel-btn pixel-btn-primary" style="width: 100%; padding: 13px;">💾 CONCLUIR CADASTRO</button>
+                    </div>
+                </form>
+
+                <div class="auth-switch">
+                    <span>Já possui uma conta de treinador?</span><br />
+                    <a th:href="@{/login}" class="pixel-btn pixel-btn-secondary pixel-btn-sm" style="margin-top: 10px;">⬅ Voltar para o Login</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/script.js}"></script>
+    <script th:inline="javascript">
+        // Carregamento dinâmico de cidades com base no Estado selecionado
+        var estadoSelect = document.getElementById('estado');
+        var cidadeSelect = document.getElementById('cidade');
+        var formCidadeInicial = /*[[${formCidade}]]*/ '';
+
+        function carregarCidades(sigla, cidadePreSelecionada) {
+            if (!sigla) {
+                cidadeSelect.innerHTML = '<option value="">Selecione o Estado primeiro...</option>';
+                return;
+            }
+            cidadeSelect.innerHTML = '<option value="">Carregando cidades...</option>';
+
+            fetch('/api/cidades?estado=' + encodeURIComponent(sigla))
+                .then(function (res) { return res.json(); })
+                .then(function (cidades) {
+                    cidadeSelect.innerHTML = '<option value="">Selecione a Cidade...</option>';
+                    cidades.forEach(function (c) {
+                        var opt = document.createElement('option');
+                        opt.value = c.nome;
+                        opt.textContent = c.nome;
+                        if (cidadePreSelecionada && c.nome.toLowerCase() === cidadePreSelecionada.toLowerCase()) {
+                            opt.selected = true;
+                        }
+                        cidadeSelect.appendChild(opt);
+                    });
+                })
+                .catch(function (err) {
+                    cidadeSelect.innerHTML = '<option value="">Erro ao carregar cidades</option>';
+                });
+        }
+
+        if (estadoSelect) {
+            estadoSelect.addEventListener('change', function () {
+                carregarCidades(this.value, null);
+            });
+            // Carregar cidades se um estado já estiver selecionado (ex: retorno de validação)
+            if (estadoSelect.value) {
+                carregarCidades(estadoSelect.value, formCidadeInicial);
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéVault - Dashboard do Treinador</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div class="page-header-info">
+                <h1 class="page-title">
+                    <span>Olá, Treinador </span>
+                    <span style="color: var(--red);" th:text="${usuario.nomeUsuario}">Treinador</span>!
+                </h1>
+                <p class="page-subtitle">
+                    📍 Base: <strong th:text="${usuario.cidade}">Cidade</strong> - <strong th:text="${usuario.estado}">UF</strong> &bull; Visão geral da sua coleção Pokémon
+                </p>
+            </div>
+        </div>
+
+        <!-- Mensagens flash com símbolo Equipe Rocket em caso de erro -->
+        <div th:if="${mensagemErro}" class="pixel-alert pixel-alert-rocket">
+            <svg class="rocket-icon" viewBox="0 0 36 36">
+                <rect width="36" height="36" rx="4" fill="#181818" stroke="#E52521" stroke-width="2"/>
+                <path d="M 8 6 L 22 6 C 26 6 28 8 28 12 C 28 16 26 18 22 18 L 16 18 L 16 20 L 26 30 L 20 30 L 12 21 L 12 30 L 8 30 Z M 13 10 L 13 15 L 20 15 C 22 15 23 14 23 12.5 C 23 11 22 10 20 10 Z" fill="#E52521"/>
+            </svg>
+            <div class="alert-text">
+                <strong>EQUIPE ROCKET ADVERTE:</strong>
+                <span th:text="${mensagemErro}">Mensagem de erro</span>
+            </div>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="pixel-alert pixel-alert-success" th:text="${mensagemSucesso}"></div>
+
+        <!-- Indicadores com Cores Vibrantes no Hover -->
+        <div class="stats-grid">
+            <a th:href="@{/colecoes}" class="stat-card stat-card-colecoes" title="Clique para ver as coleções">
+                <span class="stat-icon">📦</span>
+                <span class="stat-number" th:text="${totalColecoes}">0</span>
+                <span class="stat-label">Coleções</span>
+            </a>
+
+            <a th:href="@{/cartas}" class="stat-card stat-card-cartas" title="Clique para ver o catálogo de cartas">
+                <span class="stat-icon">🎴</span>
+                <span class="stat-number" th:text="${totalCartas}">0</span>
+                <span class="stat-label">Cartas no Catálogo</span>
+            </a>
+
+            <a th:href="@{/minhas-cartas}" class="stat-card stat-card-minhas" title="Clique para ver sua coleção pessoal">
+                <span class="stat-icon">⭐</span>
+                <span class="stat-number" th:text="${totalMinhasCartas}">0</span>
+                <span class="stat-label">Minhas Cartas</span>
+            </a>
+
+            <div class="stat-card stat-card-unidades">
+                <span class="stat-icon">🔢</span>
+                <span class="stat-number" th:text="${totalQuantidade}">0</span>
+                <span class="stat-label">Total de Unidades</span>
+            </div>
+        </div>
+
+        <!-- Últimas Aquisições da Coleção Pessoal -->
+        <h2 class="page-title" style="font-size: 14px; margin-bottom: 16px;">⭐ Suas Últimas Aquisições</h2>
+
+        <div th:if="${#lists.isEmpty(ultimasCartas)}" class="empty-state">
+            <span class="empty-icon">🎒</span>
+            <p class="empty-text">Você ainda não registrou nenhuma carta na sua coleção pessoal.</p>
+            <a th:href="@{/minhas-cartas/novo}" class="pixel-btn pixel-btn-primary">+ Registrar Primeira Carta</a>
+        </div>
+
+        <div th:if="${!#lists.isEmpty(ultimasCartas)}" class="table-wrapper">
+            <table class="pixel-table">
+                <thead>
+                    <tr>
+                        <th>Carta</th>
+                        <th>Quantidade</th>
+                        <th>Estado de Conservação</th>
+                        <th>Data de Aquisição</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="mc : ${ultimasCartas}">
+                        <td style="font-weight: bold;" th:text="${cartaNomes.get(mc.cartaId)} ?: 'Carta #' + ${mc.cartaId}">Nome</td>
+                        <td th:text="${mc.quantidade}">1</td>
+                        <td>
+                            <span class="pixel-badge"
+                                  th:classappend="${mc.estado == 'Perfeito'} ? 'badge-perfeito' :
+                                                  (${mc.estado == 'Quase Perfeito'} ? 'badge-quase-perfeito' :
+                                                  (${mc.estado == 'Bom'} ? 'badge-bom' : 'badge-usado'))"
+                                  th:text="${mc.estado}">Estado</span>
+                        </td>
+                        <td th:text="${mc.dataAquisicao != null} ? ${#temporals.format(mc.dataAquisicao, 'dd/MM/yyyy')} : '-'">Data</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/script.js}"></script>
+
+</body>
+</html>

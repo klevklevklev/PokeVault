@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéVault - Catálogo de Cartas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css(v=4)}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div class="page-header-info">
+                <h1 class="page-title">🎴 Catálogo Oficial de Cartas</h1>
+                <p class="page-subtitle">Consulte todas as cartas Pokémon registradas no sistema</p>
+            </div>
+            <a th:href="@{/cartas/novo}" class="pixel-btn pixel-btn-primary">+ Nova Carta</a>
+        </div>
+
+        <!-- Alerta com o R da Equipe Rocket se houver erro -->
+        <div th:if="${mensagemErro}" class="pixel-alert pixel-alert-rocket">
+            <svg class="rocket-icon" viewBox="0 0 36 36">
+                <rect width="36" height="36" rx="4" fill="#181818" stroke="#E52521" stroke-width="2"/>
+                <path d="M 8 6 L 22 6 C 26 6 28 8 28 12 C 28 16 26 18 22 18 L 16 18 L 16 20 L 26 30 L 20 30 L 12 21 L 12 30 L 8 30 Z M 13 10 L 13 15 L 20 15 C 22 15 23 14 23 12.5 C 23 11 22 10 20 10 Z" fill="#E52521"/>
+            </svg>
+            <div class="alert-text">
+                <strong>EQUIPE ROCKET ADVERTE:</strong>
+                <span th:text="${mensagemErro}">Mensagem de erro</span>
+            </div>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="pixel-alert pixel-alert-success" th:text="${mensagemSucesso}"></div>
+
+        <!-- Barra de Filtros com Estilo Colorido -->
+        <form th:action="@{/cartas}" method="get" class="filter-bar" style="border-top: 4px solid var(--blue); background: #F0F4F8;">
+            <div class="filter-group">
+                <label for="filtroTipo">⚡ Tipo Pokémon</label>
+                <select id="filtroTipo" name="tipo" class="pixel-input">
+                    <option value="">Todos os Tipos</option>
+                    <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}" th:selected="${t == filtroTipo}"></option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtroRaridade">⭐ Raridade</label>
+                <select id="filtroRaridade" name="raridade" class="pixel-input">
+                    <option value="">Todas as Raridades</option>
+                    <option th:each="r : ${raridades}" th:value="${r}" th:text="${r}" th:selected="${r == filtroRaridade}"></option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtroColecaoId">📦 Coleção</label>
+                <select id="filtroColecaoId" name="colecaoId" class="pixel-input">
+                    <option value="">Todas as Coleções</option>
+                    <option th:each="c : ${colecoes}" th:value="${c.id}" th:text="${c.nome}" th:selected="${c.id == filtroColecaoId}"></option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="pixel-btn pixel-btn-secondary">🔍 Filtrar</button>
+                <a th:href="@{/cartas}" class="pixel-btn">Limpar</a>
+            </div>
+        </form>
+
+        <!-- Estado vazio -->
+        <div th:if="${#lists.isEmpty(cartas)}" class="empty-state">
+            <span class="empty-icon">🎴</span>
+            <p class="empty-text">Nenhuma carta encontrada com os filtros selecionados.</p>
+            <a th:href="@{/cartas/novo}" class="pixel-btn pixel-btn-primary">+ Cadastrar Nova Carta</a>
+        </div>
+
+        <!-- Lista de cartas em painéis horizontais -->
+        <div th:if="${!#lists.isEmpty(cartas)}" class="cards-panel-list">
+            <div th:each="c : ${cartas}" class="carta-panel">
+
+                <!-- ÁREA 1: Imagem da carta (esquerda) -->
+                <div class="carta-panel-img">
+                    <img th:if="${c.imagemUrl != null && !c.imagemUrl.isEmpty()}"
+                         th:src="${c.imagemUrl}"
+                         th:alt="${c.nome}"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="carta-panel-placeholder"
+                         th:style="${c.imagemUrl != null && !c.imagemUrl.isEmpty()} ? 'display: none;' : 'display: flex;'">
+                        <span>🃏</span>
+                    </div>
+                </div>
+
+                <!-- ÁREA 2: Informações da carta (centro) -->
+                <div class="carta-panel-info">
+                    <div class="carta-panel-title">
+                        <span class="pokeball-css"></span>
+                        <h3 th:text="${c.nome}">Nome da Carta</h3>
+                    </div>
+
+                    <div class="carta-info-row">
+                        <span class="carta-info-icon" title="Tipo">
+                            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <rect x="2" y="2" width="12" height="3" fill="#5A6475"/>
+                                <rect x="4" y="5" width="8" height="6" fill="#5A6475"/>
+                                <rect x="6" y="11" width="4" height="3" fill="#5A6475"/>
+                            </svg>
+                        </span>
+                        <span class="carta-info-label">Tipo:</span>
+                        <span class="carta-panel-badge type-badge"
+                              th:classappend="${tipoCssMap.get(c.tipo)} ?: 'type-normal'"
+                              th:text="${c.tipo}">Tipo</span>
+                    </div>
+
+                    <div class="carta-info-row">
+                        <span class="carta-info-icon" title="Raridade">
+                            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <rect x="7" y="1" width="2" height="14" fill="#5A6475"/>
+                                <rect x="1" y="6" width="14" height="2" fill="#5A6475"/>
+                                <rect x="4" y="4" width="8" height="6" fill="#5A6475"/>
+                                <rect x="3" y="10" width="3" height="4" fill="#5A6475"/>
+                                <rect x="10" y="10" width="3" height="4" fill="#5A6475"/>
+                            </svg>
+                        </span>
+                        <span class="carta-info-label">Raridade:</span>
+                        <span class="carta-panel-badge pixel-badge"
+                              th:classappend="${c.raridade == 'Comum'} ? 'badge-comum' :
+                                              (${c.raridade == 'Incomum'} ? 'badge-incomum' :
+                                              (${c.raridade == 'Rara'} ? 'badge-rara' : 'badge-ultra-rara'))"
+                              th:text="${c.raridade}">Comum</span>
+                    </div>
+
+                    <div class="carta-info-row">
+                        <span class="carta-info-icon" title="HP">
+                            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <rect x="2" y="3" width="4" height="2" fill="#E52521"/>
+                                <rect x="10" y="3" width="4" height="2" fill="#E52521"/>
+                                <rect x="1" y="5" width="14" height="4" fill="#E52521"/>
+                                <rect x="3" y="9" width="10" height="2" fill="#E52521"/>
+                                <rect x="5" y="11" width="6" height="2" fill="#E52521"/>
+                                <rect x="7" y="13" width="2" height="1" fill="#E52521"/>
+                            </svg>
+                        </span>
+                        <span class="carta-info-label">HP:</span>
+                        <span class="carta-hp-value" th:text="${c.hp != null} ? ${c.hp} : '-'">20</span>
+                    </div>
+
+                    <div class="carta-info-row">
+                        <span class="carta-info-icon" title="Coleção Pertencente">
+                            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <rect x="3" y="2" width="10" height="3" fill="#5A6475"/>
+                                <rect x="2" y="6" width="12" height="3" fill="#5A6475"/>
+                                <rect x="3" y="10" width="10" height="3" fill="#5A6475"/>
+                            </svg>
+                        </span>
+                        <span class="carta-info-label">Coleção Pertencente:</span>
+                        <span class="carta-info-value" th:text="${colecaoNomes.get(c.colecaoId)} ?: 'Coleção #' + ${c.colecaoId}">Coleção</span>
+                    </div>
+                </div>
+
+                <!-- ÁREA 3: Botões de ação (direita) -->
+                <div class="carta-panel-actions">
+                    <button type="button"
+                            class="carta-action-btn carta-action-view"
+                            title="Visualizar carta"
+                            aria-label="Visualizar imagem da carta"
+                            th:data-img="${c.imagemUrl}"
+                            th:data-nome="${c.nome}"
+                            onclick="abrirModalCarta(this)">
+                        <svg width="38" height="38" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                            <rect x="4" y="3" width="8" height="2" fill="#FFFFFF"/>
+                            <rect x="2" y="5" width="12" height="2" fill="#FFFFFF"/>
+                            <rect x="1" y="7" width="14" height="2" fill="#FFFFFF"/>
+                            <rect x="2" y="9" width="12" height="2" fill="#FFFFFF"/>
+                            <rect x="4" y="11" width="8" height="2" fill="#FFFFFF"/>
+                            <rect x="6" y="5" width="4" height="6" fill="#121218"/>
+                            <rect x="5" y="6" width="6" height="4" fill="#121218"/>
+                            <rect x="7" y="6" width="2" height="2" fill="#FFFFFF"/>
+                        </svg>
+                    </button>
+
+                    <div class="carta-action-stack">
+                        <a th:href="@{/cartas/editar/{id}(id=${c.id})}" class="carta-action-btn carta-action-edit">
+                            <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <rect x="10" y="2" width="4" height="4" fill="#121218"/>
+                                <rect x="8" y="4" width="4" height="4" fill="#121218"/>
+                                <rect x="6" y="6" width="4" height="4" fill="#121218"/>
+                                <rect x="4" y="8" width="4" height="4" fill="#121218"/>
+                                <rect x="2" y="11" width="3" height="3" fill="#121218"/>
+                            </svg>
+                            <span>Editar</span>
+                        </a>
+                        <form th:action="@{/cartas/excluir/{id}(id=${c.id})}" method="post" style="display: contents;">
+                            <button type="submit"
+                                    class="carta-action-btn carta-action-delete btn-excluir"
+                                    th:data-nome="${c.nome}">
+                                <svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                    <rect x="5" y="1" width="6" height="2" fill="#FFFFFF"/>
+                                    <rect x="2" y="3" width="12" height="2" fill="#FFFFFF"/>
+                                    <rect x="3" y="5" width="10" height="9" fill="#FFFFFF"/>
+                                    <rect x="5" y="7" width="2" height="5" fill="#E52521"/>
+                                    <rect x="9" y="7" width="2" height="5" fill="#E52521"/>
+                                </svg>
+                                <span>Excluir</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal de visualização ampliada da carta -->
+    <div id="cartaModal" class="carta-modal-overlay" onclick="if (event.target === this) fecharModalCarta();">
+        <div class="carta-modal-box">
+            <div class="carta-modal-header">
+                <span id="cartaModalTitulo" class="carta-modal-title">Carta</span>
+                <button type="button" class="carta-modal-close" onclick="fecharModalCarta()">X</button>
+            </div>
+            <img id="cartaModalImg" class="carta-modal-img" src="" alt="Imagem da Carta" />
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/script.js}"></script>
+    <script>
+        function abrirModalCarta(btn) {
+            var imgUrl = btn.getAttribute('data-img');
+            var nome = btn.getAttribute('data-nome') || 'Carta';
+            if (!imgUrl || imgUrl.trim() === '') {
+                mostrarAlertaRocket('Esta carta ainda não possui imagem cadastrada!');
+                return;
+            }
+            document.getElementById('cartaModalTitulo').textContent = nome;
+            document.getElementById('cartaModalImg').src = imgUrl;
+            document.getElementById('cartaModal').classList.add('active');
+        }
+
+        function fecharModalCarta() {
+            document.getElementById('cartaModal').classList.remove('active');
+            document.getElementById('cartaModalImg').src = '';
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                fecharModalCarta();
+            }
+        });
+    </script>
+
+</body>
+</html>

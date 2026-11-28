@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéVault - Registro da Coleção Pessoal</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div class="page-header-info">
+                <h1 class="page-title" th:text="${minhaCarta.id == null} ? '➕ Adicionar à Minha Coleção' : '✏️ Atualizar Minha Carta'">Coleção Pessoal</h1>
+                <p class="page-subtitle">Informe os detalhes do seu exemplar</p>
+            </div>
+            <a th:href="@{/minhas-cartas}" class="pixel-btn">⬅ Voltar</a>
+        </div>
+
+        <!-- Alerta Equipe Rocket em caso de erro -->
+        <div th:if="${mensagemErro}" class="pixel-alert pixel-alert-rocket">
+            <svg class="rocket-icon" viewBox="0 0 36 36">
+                <rect width="36" height="36" rx="4" fill="#181818" stroke="#E52521" stroke-width="2"/>
+                <path d="M 8 6 L 22 6 C 26 6 28 8 28 12 C 28 16 26 18 22 18 L 16 18 L 16 20 L 26 30 L 20 30 L 12 21 L 12 30 L 8 30 Z M 13 10 L 13 15 L 20 15 C 22 15 23 14 23 12.5 C 23 11 22 10 20 10 Z" fill="#E52521"/>
+            </svg>
+            <div class="alert-text">
+                <strong>EQUIPE ROCKET ADVERTE:</strong>
+                <span th:text="${mensagemErro}">Erro</span>
+            </div>
+        </div>
+
+        <div class="pixel-card">
+            <h2 class="pixel-card-title">Detalhes do Item</h2>
+
+            <form th:action="@{/minhas-cartas/salvar}" th:object="${minhaCarta}" method="post" class="pixel-form">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label for="cartaId">Carta do Catálogo *</label>
+                    <select id="cartaId" th:field="*{cartaId}" class="pixel-input" required>
+                        <option value="">Selecione uma carta do catálogo...</option>
+                        <option th:each="c : ${cartas}" th:value="${c.id}" th:text="${c.nome} + ' (' + ${c.tipo} + ' - ' + ${c.raridade} + ')'"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantidade">Quantidade de Cópias *</label>
+                    <input type="number" 
+                           id="quantidade" 
+                           th:field="*{quantidade}" 
+                           class="pixel-input only-numbers" 
+                           min="1" 
+                           value="1" 
+                           step="1"
+                           required />
+                </div>
+
+                <div class="form-group">
+                    <label for="estado">Estado de Conservação *</label>
+                    <select id="estado" th:field="*{estado}" class="pixel-input" required>
+                        <option value="">Selecione o estado...</option>
+                        <option th:each="est : ${estados}" th:value="${est}" th:text="${est}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dataAquisicao">Data de Aquisição</label>
+                    <input type="date" id="dataAquisicao" th:field="*{dataAquisicao}" class="pixel-input" min="1996-01-01" />
+                </div>
+
+                <div class="form-group">
+                    <label for="observacoes">Observações Pessoais</label>
+                    <textarea id="observacoes" th:field="*{observacoes}" class="pixel-input" placeholder="Sleeve protetor, autografada, tirada de booster..." rows="3"></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="pixel-btn pixel-btn-primary">💾 Salvar na Minha Coleção</button>
+                    <a th:href="@{/minhas-cartas}" class="pixel-btn">Cancelar</a>
+                </div>
+            </form>
+        </div>
+
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/script.js}"></script>
+
+</body>
+</html>

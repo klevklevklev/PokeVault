@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéVault - Minhas Cartas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+    <div th:replace="~{fragments/header :: header}"></div>
+
+    <main class="container">
+
+        <div class="page-header">
+            <div class="page-header-info">
+                <h1 class="page-title">⭐ Minha Coleção Pessoal</h1>
+                <p class="page-subtitle">Exemplares físicos registrados na sua posse</p>
+            </div>
+            <a th:href="@{/minhas-cartas/novo}" class="pixel-btn pixel-btn-primary">+ Adicionar à Minha Coleção</a>
+        </div>
+
+        <!-- Alerta Equipe Rocket em caso de erro -->
+        <div th:if="${mensagemErro}" class="pixel-alert pixel-alert-rocket">
+            <svg class="rocket-icon" viewBox="0 0 36 36">
+                <rect width="36" height="36" rx="4" fill="#181818" stroke="#E52521" stroke-width="2"/>
+                <path d="M 8 6 L 22 6 C 26 6 28 8 28 12 C 28 16 26 18 22 18 L 16 18 L 16 20 L 26 30 L 20 30 L 12 21 L 12 30 L 8 30 Z M 13 10 L 13 15 L 20 15 C 22 15 23 14 23 12.5 C 23 11 22 10 20 10 Z" fill="#E52521"/>
+            </svg>
+            <div class="alert-text">
+                <strong>EQUIPE ROCKET ADVERTE:</strong>
+                <span th:text="${mensagemErro}">Mensagem de erro</span>
+            </div>
+        </div>
+
+        <div th:if="${mensagemSucesso}" class="pixel-alert pixel-alert-success" th:text="${mensagemSucesso}"></div>
+
+        <!-- Estado vazio -->
+        <div th:if="${#lists.isEmpty(minhasCartas)}" class="empty-state">
+            <span class="empty-icon">🎒</span>
+            <p class="empty-text">Você ainda não adicionou cartas à sua coleção pessoal.</p>
+            <a th:href="@{/minhas-cartas/novo}" class="pixel-btn pixel-btn-primary">+ Registrar Primeira Carta</a>
+        </div>
+
+        <!-- Tabela Minhas Cartas -->
+        <div th:if="${!#lists.isEmpty(minhasCartas)}" class="table-wrapper">
+            <table class="pixel-table">
+                <thead>
+                    <tr>
+                        <th>Carta</th>
+                        <th>Tipo</th>
+                        <th>Qtd</th>
+                        <th>Estado de Conservação</th>
+                        <th>Data de Aquisição</th>
+                        <th>Observações</th>
+                        <th style="text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="mc : ${minhasCartas}">
+                        <td style="font-weight: bold; font-size: 21px; color: var(--dark);" 
+                            th:text="${cartaInfo.get(mc.cartaId) != null} ? ${cartaInfo.get(mc.cartaId).nome} : 'Carta #' + ${mc.cartaId}">
+                            Carta
+                        </td>
+                        <td>
+                            <span th:if="${cartaInfo.get(mc.cartaId) != null}"
+                                  class="type-badge"
+                                  th:classappend="${tipoCssMap.get(cartaInfo.get(mc.cartaId).tipo)} ?: 'type-normal'"
+                                  th:text="${cartaInfo.get(mc.cartaId).tipo}">Tipo</span>
+                            <span th:if="${cartaInfo.get(mc.cartaId) == null}">-</span>
+                        </td>
+                        <td>
+                            <strong style="color: var(--blue);" th:text="${mc.quantidade} + 'x'">1x</strong>
+                        </td>
+                        <td>
+                            <span class="pixel-badge"
+                                  th:classappend="${mc.estado == 'Perfeito'} ? 'badge-perfeito' :
+                                                  (${mc.estado == 'Quase Perfeito'} ? 'badge-quase-perfeito' :
+                                                  (${mc.estado == 'Bom'} ? 'badge-bom' : 'badge-usado'))"
+                                  th:text="${mc.estado}">Estado</span>
+                        </td>
+                        <td th:text="${mc.dataAquisicao != null} ? ${#temporals.format(mc.dataAquisicao, 'dd/MM/yyyy')} : '-'">01/01/2024</td>
+                        <td th:text="${mc.observacoes != null && !mc.observacoes.isEmpty()} ? ${mc.observacoes} : '-'">Obs</td>
+                        <td>
+                            <div class="table-actions" style="justify-content: center;">
+                                <a th:href="@{/minhas-cartas/editar/{id}(id=${mc.id})}" class="pixel-btn pixel-btn-warning pixel-btn-sm">Editar</a>
+                                <form th:action="@{/minhas-cartas/excluir/{id}(id=${mc.id})}" method="post" style="display: contents;">
+                                    <button type="submit"
+                                            class="pixel-btn pixel-btn-danger pixel-btn-sm btn-excluir"
+                                            th:data-nome="${cartaInfo.get(mc.cartaId) != null} ? ${cartaInfo.get(mc.cartaId).nome} : 'este registro'">
+                                        Remover
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+    <script th:src="@{/js/script.js}"></script>
+
+</body>
+</html>
