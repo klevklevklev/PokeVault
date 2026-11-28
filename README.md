@@ -1,105 +1,124 @@
-# 🎴 PokéVault
+# PokéVault
 
-Sistema web acadêmico para gerenciamento de coleções de cartas Pokémon, desenvolvido com **Spring Boot**, **Spring Data JDBC**, **Thymeleaf** e **PostgreSQL**, com design estilizado em **Pixel Art**.
+## Sobre o projeto
 
----
+PokéVault é uma aplicação web para gerenciamento de coleções de cartas Pokémon. O sistema permite cadastrar usuários, consultar e administrar cartas e coleções, além de registrar e organizar as cartas pertencentes à coleção pessoal de cada usuário.
 
-## 🛠️ Tecnologias Utilizadas
+## Funcionalidades
 
-- **Linguagem**: Java 21
-- **Framework Web**: Spring Boot 3.4.2 (Spring Web MVC)
-- **Acesso a Dados**: Spring Data JDBC (`ListCrudRepository`, métodos derivados e `@Query` pontuais — *sem JPA/Hibernate*)
-- **Banco de Dados**: PostgreSQL (inicialização automática via `src/main/resources/schema.sql`)
-- **Renderização Server-Side**: Thymeleaf (com templates e fragments reutilizáveis)
-- **Testes**: JUnit 5 + Mockito (`spring-boot-starter-test`)
-- **Front-end**: HTML5, CSS3 (Design System Pixel Art) e JavaScript puro
+- Cadastro e autenticação de usuários.
+- Gerenciamento de coleções.
+- Cadastro, edição, exclusão e consulta de cartas.
+- Filtros de cartas por tipo, raridade e coleção.
+- Gerenciamento da coleção pessoal, incluindo quantidade, estado, data de aquisição e observações.
+- Dashboard com informações sobre coleções e cartas do usuário.
+- Alteração de senha e gerenciamento de dados da conta.
 
----
+## Tecnologias utilizadas
 
-## 📋 Pré-requisitos
+- Java 21
+- Spring Boot 3.4.2
+- Spring MVC
+- Thymeleaf
+- Spring Data JDBC
+- PostgreSQL
+- Maven
+- HTML, CSS e JavaScript
 
-1. **Java JDK 21** instalado ([Adoptium / Temurin](https://adoptium.net/) ou Oracle JDK 21).
-   - Verifique no terminal: `java -version` e `javac -version`
-2. **PostgreSQL** instalado e em execução (porta padrão `5432`, usuário padrão `postgres`).
-   - Verifique no terminal: `psql --version`
+## Requisitos para executar
 
----
+Antes de iniciar, instale:
 
-## 🚀 Como Executar
+- Java JDK 21.
+- PostgreSQL.
+- Git, caso deseje clonar o repositório.
 
-### Passo 1 — Criar o banco de dados no PostgreSQL
+O projeto inclui o Maven Wrapper, portanto não é necessário instalar o Maven separadamente.
 
-Conecte-se ao PostgreSQL (`psql -U postgres`) e crie o banco vazio:
+## Configuração do banco de dados
+
+### 1. Criar o banco
+
+No PostgreSQL, crie um banco de dados chamado `pokevault`. Por exemplo, usando o SQL:
 
 ```sql
 CREATE DATABASE pokevault;
 ```
 
-> As tabelas e a carga inicial de estados e cidades são criadas automaticamente ao subir a aplicação (`src/main/resources/schema.sql` com `spring.sql.init.mode: always`). Mais detalhes em [database/README-banco.md](database/README-banco.md).
+O projeto utiliza PostgreSQL e espera que o banco esteja acessível localmente na porta padrão `5432`. Caso sua instalação utilize outra porta ou endereço, ajuste a URL de conexão nas variáveis de ambiente.
 
----
+### 2. Configurar as variáveis de ambiente
 
-### Passo 2 — Configurar as variáveis de ambiente
+O projeto utiliza variáveis de ambiente para definir os dados de conexão com o banco.
 
-O arquivo `src/main/resources/application.yaml` lê a configuração do banco por variáveis de ambiente:
+No Prompt de Comando do Windows, configure-as antes de executar a aplicação:
 
-- `DB_PASSWORD` *(obrigatória, sem valor padrão)*
-- `DB_URL` *(opcional, padrão: `jdbc:postgresql://localhost:5432/pokevault`)*
-- `DB_USER` *(opcional, padrão: `postgres`)*
-
-Defina no terminal antes de rodar:
-
-- **Windows (PowerShell):**
-  ```powershell
-  $env:DB_PASSWORD = "sua_senha_do_postgres"
-  ```
-- **Windows (CMD):**
-  ```cmd
-  set DB_PASSWORD=sua_senha_do_postgres
-  ```
-- **Linux / macOS:**
-  ```bash
-  export DB_PASSWORD=sua_senha_do_postgres
-  ```
-
----
-
-### Passo 3 — Executar a aplicação
-
-Na pasta raiz do projeto (`PokeVault/`):
-
-- **Windows:**
-  ```powershell
-  .\mvnw.cmd spring-boot:run
-  ```
-- **Linux / macOS:**
-  ```bash
-  ./mvnw spring-boot:run
-  ```
-
-Quando aparecer `Started PokeVaultApplication in ... seconds`, acesse **[http://localhost:8080](http://localhost:8080)**.
-
----
-
-## 🧪 Executar Testes
-
-Os testes unitários de regra de negócio (JUnit 5 + Mockito) não dependem de banco de dados em execução. O teste `PokeVaultApplicationTests.contextLoads()` requer o PostgreSQL disponível.
-
-```powershell
-.\mvnw.cmd test
+```cmd
+set DATABASE_URL=jdbc:postgresql://localhost:5432/pokevault
+set DATABASE_USERNAME=postgres
+set DATABASE_PASSWORD=sua_senha
 ```
 
----
+Substitua `postgres` pelo usuário do seu banco, se necessário, e `sua_senha` pela senha correspondente.
 
-## 📦 Principais Módulos do Sistema
+Essas configurações permanecem no terminal atual. Se abrir outro Prompt de Comando, será necessário configurá-las novamente, a menos que sejam definidas permanentemente no Windows.
 
-- **🔐 Autenticação (Login & Cadastro):** Validação de senha forte, CPF numérico com máscara e seleção dinâmica de Estado (UF) e Cidade via banco de dados. Sessão enxuta (`UsuarioSessao` com `id` e `nomeUsuario`) protegida por `HandlerInterceptor`.
-- **📦 Coleções & Catálogo de Cartas:** CRUD completo com exibição em painéis horizontais, visualização ampliada da carta, filtros no banco por tipo/raridade/coleção e bloqueio de datas futuras.
-- **⭐ Minha Coleção Pessoal:** Controle de exemplares físicos, quantidade, estado de conservação, data de aquisição (mínimo 1996) e validação de propriedade do registro.
-- **⚙️ Configurações da Conta:** Alteração segura de senha.
+## Como executar o projeto
 
----
+### 1. Clonar o repositório
 
-## ⚠️ Limitação Conhecida de Segurança
+```bash
+git clone https://github.com/klevklevklev/PokeVault.git
+```
 
-- **Senhas em texto puro:** Atualmente as senhas são armazenadas e comparadas em texto puro no banco de dados porque o projeto não inclui `spring-security-crypto` no `pom.xml`. Em ambiente de produção, deve-se adicionar `spring-security-crypto` e utilizar `BCryptPasswordEncoder`.
+### 2. Entrar na pasta do projeto
+
+```cmd
+cd PokeVault
+```
+
+### 3. Configurar as variáveis de ambiente
+
+No Prompt de Comando do Windows, execute:
+
+```cmd
+set DATABASE_URL=jdbc:postgresql://localhost:5432/pokevault
+set DATABASE_USERNAME=postgres
+set DATABASE_PASSWORD=sua_senha
+```
+
+### 4. Executar a aplicação
+
+No Prompt de Comando do Windows:
+
+```cmd
+mvnw.cmd spring-boot:run
+```
+
+No Linux ou macOS:
+
+```bash
+./mvnw spring-boot:run
+```
+
+O Spring Boot inicializará a aplicação e executará o script `schema.sql`, responsável pela criação das tabelas e pela carga inicial de estados e cidades, conforme a configuração de inicialização do projeto.
+
+### 5. Acessar o sistema
+
+Após a aplicação iniciar, acesse pelo navegador:
+
+http://localhost:8080
+
+## Estrutura do projeto
+
+- `src/main/java`: código Java da aplicação.
+- `controller`: controladores responsáveis pelas rotas e requisições.
+- `model`: classes que representam as entidades do sistema.
+- `repository`: acesso e operações com o banco de dados.
+- `service`: regras de negócio.
+- `config`: configurações e componentes de suporte.
+- `src/main/resources/templates`: páginas HTML renderizadas pelo Thymeleaf.
+- `src/main/resources/static`: arquivos CSS, JavaScript e imagens.
+- `src/main/resources/schema.sql`: script de criação e inicialização do banco de dados.
+- `src/main/resources/application.yaml`: configurações da aplicação e conexão com o banco.
+
