@@ -3,9 +3,9 @@ spring:
     name: PokeVault
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/pokevault}
-    username: ${DB_USER:postgres}
-    password: ${DB_PASSWORD}
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   sql:
