@@ -70,11 +70,7 @@
                         <div class="form-group">
                             <label for="cidade">Cidade *</label>
                             <select id="cidade" name="cidade" class="pixel-input" required>
-                                <option value="">Selecione a Cidade...</option>
-                                <option th:each="c : ${cidades}"
-                                        th:value="${c.nome}"
-                                        th:text="${c.nome} + ' (' + ${c.estadoSigla} + ')'"
-                                        th:selected="${c.nome == formCidade}"></option>
+                                <option value="">Selecione o Estado primeiro...</option>
                             </select>
                         </div>
                     </div>
@@ -94,6 +90,41 @@
 
     <div th:replace="~{fragments/footer :: footer}"></div>
     <script th:src="@{/js/script.js}"></script>
+    <script th:inline="javascript">
+        var todasCidades = /*[[${cidades}]]*/ [];
+        var formCidadeInicial = /*[[${formCidade}]]*/ '';
+        var estadoSelect = document.getElementById('estado');
+        var cidadeSelect = document.getElementById('cidade');
+
+        function atualizarCidades(sigla, cidadePreSelecionada) {
+            if (!sigla) {
+                cidadeSelect.innerHTML = '<option value="">Selecione o Estado primeiro...</option>';
+                return;
+            }
+            var filtradas = todasCidades.filter(function (c) {
+                return c.estadoSigla === sigla;
+            });
+            cidadeSelect.innerHTML = '<option value="">Selecione a Cidade...</option>';
+            filtradas.forEach(function (c) {
+                var opt = document.createElement('option');
+                opt.value = c.nome;
+                opt.textContent = c.nome;
+                if (cidadePreSelecionada && c.nome.toLowerCase() === cidadePreSelecionada.toLowerCase()) {
+                    opt.selected = true;
+                }
+                cidadeSelect.appendChild(opt);
+            });
+        }
+
+        if (estadoSelect) {
+            estadoSelect.addEventListener('change', function () {
+                atualizarCidades(this.value, null);
+            });
+            if (estadoSelect.value) {
+                atualizarCidades(estadoSelect.value, formCidadeInicial);
+            }
+        }
+    </script>
 
 </body>
 </html>
