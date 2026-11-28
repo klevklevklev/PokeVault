@@ -8,5 +8,5 @@ import com.projetoJava.PokeVault.model.Cidade;
 
 public interface CidadeRepository extends ListCrudRepository<Cidade, Long> {
 
-    List<Cidade> findByEstadoSiglaOrderByNomeAsc(String estadoSigla);
+    List<Cidade> findAllByOrderByNomeAsc();
 }

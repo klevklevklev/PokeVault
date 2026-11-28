@@ -24,10 +24,7 @@ public class LocalidadeService {
         return estadoRepository.findAllByOrderByNomeAsc();
     }
 
-    public List<Cidade> findCidadesByEstado(String estadoSigla) {
-        if (estadoSigla == null || estadoSigla.trim().isEmpty()) {
-            return List.of();
-        }
-        return cidadeRepository.findByEstadoSiglaOrderByNomeAsc(estadoSigla.trim().toUpperCase());
+    public List<Cidade> findAllCidades() {
+        return cidadeRepository.findAllByOrderByNomeAsc();
     }
 }

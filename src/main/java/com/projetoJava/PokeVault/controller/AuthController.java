@@ -58,6 +58,7 @@ public class AuthController {
             return "redirect:/dashboard";
         }
         model.addAttribute("estados", localidadeService.findAllEstados());
+        model.addAttribute("cidades", localidadeService.findAllCidades());
         return "cadastro";
     }
 
