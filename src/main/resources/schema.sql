@@ -31,10 +31,15 @@ CREATE TABLE IF NOT EXISTS usuario (
 
 CREATE TABLE IF NOT EXISTS colecao (
     id BIGSERIAL PRIMARY KEY,
-    nome VARCHAR(100) NOT NULL UNIQUE,
+    nome VARCHAR(100) NOT NULL,
     descricao VARCHAR(500),
-    data_lancamento DATE
+    data_lancamento DATE,
+    usuario_id BIGINT,
+    CONSTRAINT fk_colecao_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id)
 );
+
+ALTER TABLE colecao ADD COLUMN IF NOT EXISTS usuario_id BIGINT;
+ALTER TABLE colecao DROP CONSTRAINT IF EXISTS colecao_nome_key;
 
 CREATE TABLE IF NOT EXISTS carta (
     id BIGSERIAL PRIMARY KEY,
@@ -44,8 +49,12 @@ CREATE TABLE IF NOT EXISTS carta (
     imagem_url VARCHAR(500),
     hp INT,
     colecao_id BIGINT NOT NULL,
-    CONSTRAINT fk_carta_colecao FOREIGN KEY (colecao_id) REFERENCES colecao(id)
+    usuario_id BIGINT,
+    CONSTRAINT fk_carta_colecao FOREIGN KEY (colecao_id) REFERENCES colecao(id),
+    CONSTRAINT fk_carta_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id)
 );
+
+ALTER TABLE carta ADD COLUMN IF NOT EXISTS usuario_id BIGINT;
 
 CREATE TABLE IF NOT EXISTS minha_carta (
     id BIGSERIAL PRIMARY KEY,

@@ -13,7 +13,9 @@ public interface CartaRepository extends ListCrudRepository<Carta, Long> {
 
     long countByColecaoId(Long colecaoId);
 
-    List<Carta> findAllByOrderByNomeAsc();
+    List<Carta> findByUsuarioIdOrderByNomeAsc(Long usuarioId);
+
+    long countByUsuarioId(Long usuarioId);
 
     // @Query necessária: SELECT DISTINCT de coluna única, sem equivalente derivado
     @Query("SELECT DISTINCT tipo FROM carta ORDER BY tipo ASC")
@@ -24,10 +26,10 @@ public interface CartaRepository extends ListCrudRepository<Carta, Long> {
     List<String> findDistinctRaridades();
 
     // @Query necessária: filtros opcionais com CAST para PostgreSQL, sem equivalente derivado
-    @Query("SELECT * FROM carta WHERE " +
+    @Query("SELECT * FROM carta WHERE usuario_id = :usuarioId AND " +
            "(CAST(:tipo AS VARCHAR) IS NULL OR tipo = :tipo) AND " +
            "(CAST(:raridade AS VARCHAR) IS NULL OR raridade = :raridade) AND " +
            "(CAST(:colecaoId AS BIGINT) IS NULL OR colecao_id = :colecaoId) " +
            "ORDER BY nome ASC")
-    List<Carta> findComFiltros(String tipo, String raridade, Long colecaoId);
+    List<Carta> findComFiltros(Long usuarioId, String tipo, String raridade, Long colecaoId);
 }

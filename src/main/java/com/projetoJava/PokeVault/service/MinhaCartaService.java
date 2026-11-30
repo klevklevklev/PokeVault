@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.projetoJava.PokeVault.model.Carta;
 import com.projetoJava.PokeVault.model.MinhaCarta;
 import com.projetoJava.PokeVault.repository.CartaRepository;
 import com.projetoJava.PokeVault.repository.MinhaCartaRepository;
@@ -67,7 +68,8 @@ public class MinhaCartaService {
         if (minhaCarta.getCartaId() == null) {
             throw new IllegalArgumentException("É necessário selecionar uma carta.");
         }
-        if (!cartaRepository.existsById(minhaCarta.getCartaId())) {
+        Optional<Carta> cartaOpt = cartaRepository.findById(minhaCarta.getCartaId());
+        if (cartaOpt.isEmpty() || !usuarioLogadoId.equals(cartaOpt.get().getUsuarioId())) {
             throw new IllegalArgumentException("A carta selecionada não existe.");
         }
         if (minhaCarta.getQuantidade() == null || minhaCarta.getQuantidade() < 1) {

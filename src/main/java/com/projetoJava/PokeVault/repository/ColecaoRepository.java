@@ -8,9 +8,11 @@ import com.projetoJava.PokeVault.model.Colecao;
 
 public interface ColecaoRepository extends ListCrudRepository<Colecao, Long> {
 
-    boolean existsByNome(String nome);
+    boolean existsByNomeAndUsuarioId(String nome, Long usuarioId);
 
-    boolean existsByNomeAndIdNot(String nome, Long id);
+    boolean existsByNomeAndUsuarioIdAndIdNot(String nome, Long usuarioId, Long id);
 
-    List<Colecao> findAllByOrderByNomeAsc();
+    List<Colecao> findByUsuarioIdOrderByNomeAsc(Long usuarioId);
+
+    long countByUsuarioId(Long usuarioId);
 }

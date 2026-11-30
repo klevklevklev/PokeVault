@@ -44,8 +44,8 @@ public class HomeController {
         UsuarioSessao sessao = (UsuarioSessao) session.getAttribute("usuarioLogado");
 
         usuarioService.findById(sessao.id()).ifPresent(u -> model.addAttribute("usuario", u));
-        model.addAttribute("totalColecoes", colecaoService.count());
-        model.addAttribute("totalCartas", cartaService.count());
+        model.addAttribute("totalColecoes", colecaoService.countByUsuario(sessao.id()));
+        model.addAttribute("totalCartas", cartaService.countByUsuario(sessao.id()));
         model.addAttribute("totalMinhasCartas", minhaCartaService.countByUsuario(sessao.id()));
         model.addAttribute("totalQuantidade", minhaCartaService.sumQuantidadeByUsuario(sessao.id()));
 

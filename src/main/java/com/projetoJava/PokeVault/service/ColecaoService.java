@@ -24,12 +24,12 @@ public class ColecaoService {
         this.cartaRepository = cartaRepository;
     }
 
-    public List<Colecao> findAll() {
-        return colecaoRepository.findAllByOrderByNomeAsc();
+    public List<Colecao> findByUsuario(Long usuarioId) {
+        return colecaoRepository.findByUsuarioIdOrderByNomeAsc(usuarioId);
     }
 
-    public Map<Long, String> findAllNomesMap() {
-        return findAll().stream()
+    public Map<Long, String> findNomesMapByUsuario(Long usuarioId) {
+        return findByUsuario(usuarioId).stream()
                 .collect(Collectors.toMap(Colecao::getId, Colecao::getNome));
     }
 
@@ -37,12 +37,15 @@ public class ColecaoService {
         return colecaoRepository.findById(id);
     }
 
-    public long count() {
-        return colecaoRepository.count();
+    public long countByUsuario(Long usuarioId) {
+        return colecaoRepository.countByUsuarioId(usuarioId);
     }
 
     @Transactional
-    public Colecao save(Colecao colecao) {
+    public Colecao save(Colecao colecao, Long usuarioLogadoId) {
+        if (usuarioLogadoId == null) {
+            throw new IllegalArgumentException("Usuário inválido ou não autenticado.");
+        }
         if (colecao.getNome() == null || colecao.getNome().trim().isEmpty()) {
             throw new IllegalArgumentException("O nome da coleção é obrigatório.");
         }
@@ -51,24 +54,31 @@ public class ColecaoService {
             throw new IllegalArgumentException("A data de lançamento não pode ser posterior à data atual!");
         }
 
+        String nomeLimpo = colecao.getNome().trim();
+
         if (colecao.getId() == null) {
-            if (colecaoRepository.existsByNome(colecao.getNome().trim())) {
-                throw new IllegalArgumentException("Já existe uma coleção com o nome '" + colecao.getNome().trim() + "'.");
+            if (colecaoRepository.existsByNomeAndUsuarioId(nomeLimpo, usuarioLogadoId)) {
+                throw new IllegalArgumentException("Já existe uma coleção com o nome '" + nomeLimpo + "'.");
             }
         } else {
-            if (colecaoRepository.existsByNomeAndIdNot(colecao.getNome().trim(), colecao.getId())) {
-                throw new IllegalArgumentException("Já existe outra coleção com o nome '" + colecao.getNome().trim() + "'.");
+            Optional<Colecao> existente = colecaoRepository.findById(colecao.getId());
+            if (existente.isEmpty() || !usuarioLogadoId.equals(existente.get().getUsuarioId())) {
+                throw new IllegalArgumentException("Coleção não encontrada.");
+            }
+            if (colecaoRepository.existsByNomeAndUsuarioIdAndIdNot(nomeLimpo, usuarioLogadoId, colecao.getId())) {
+                throw new IllegalArgumentException("Já existe outra coleção com o nome '" + nomeLimpo + "'.");
             }
         }
 
-        colecao.setNome(colecao.getNome().trim());
+        colecao.setNome(nomeLimpo);
+        colecao.setUsuarioId(usuarioLogadoId);
         return colecaoRepository.save(colecao);
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, Long usuarioLogadoId) {
         Optional<Colecao> colecao = colecaoRepository.findById(id);
-        if (colecao.isEmpty()) {
+        if (colecao.isEmpty() || !usuarioLogadoId.equals(colecao.get().getUsuarioId())) {
             throw new IllegalArgumentException("Coleção não encontrada.");
         }
 

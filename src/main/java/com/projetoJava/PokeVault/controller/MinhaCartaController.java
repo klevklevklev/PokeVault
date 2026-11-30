@@ -47,9 +47,10 @@ public class MinhaCartaController {
     }
 
     @GetMapping("/novo")
-    public String novaMinhaCarta(Model model) {
+    public String novaMinhaCarta(HttpSession session, Model model) {
+        UsuarioSessao sessao = (UsuarioSessao) session.getAttribute("usuarioLogado");
         model.addAttribute("minhaCarta", new MinhaCarta());
-        model.addAttribute("cartas", cartaService.findAll());
+        model.addAttribute("cartas", cartaService.findByUsuario(sessao.id()));
         model.addAttribute("estados", minhaCartaService.getEstadosValidos());
         return "minhas-cartas/form";
     }
@@ -65,7 +66,7 @@ public class MinhaCartaController {
         }
 
         model.addAttribute("minhaCarta", minhaCartaOpt.get());
-        model.addAttribute("cartas", cartaService.findAll());
+        model.addAttribute("cartas", cartaService.findByUsuario(sessao.id()));
         model.addAttribute("estados", minhaCartaService.getEstadosValidos());
         return "minhas-cartas/form";
     }

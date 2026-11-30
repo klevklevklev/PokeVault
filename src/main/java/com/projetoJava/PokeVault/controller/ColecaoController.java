@@ -12,7 +12,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.projetoJava.PokeVault.model.Colecao;
+import com.projetoJava.PokeVault.model.UsuarioSessao;
 import com.projetoJava.PokeVault.service.ColecaoService;
+
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 @RequestMapping("/colecoes")
@@ -25,8 +28,9 @@ public class ColecaoController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("colecoes", colecaoService.findAll());
+    public String listar(HttpSession session, Model model) {
+        UsuarioSessao sessao = (UsuarioSessao) session.getAttribute("usuarioLogado");
+        model.addAttribute("colecoes", colecaoService.findByUsuario(sessao.id()));
         return "colecoes/list";
     }
 
@@ -37,9 +41,10 @@ public class ColecaoController {
     }
 
     @GetMapping("/editar/{id}")
-    public String editar(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+    public String editar(@PathVariable Long id, HttpSession session, Model model, RedirectAttributes redirectAttributes) {
+        UsuarioSessao sessao = (UsuarioSessao) session.getAttribute("usuarioLogado");
         Optional<Colecao> colecao = colecaoService.findById(id);
-        if (colecao.isEmpty()) {
+        if (colecao.isEmpty() || !sessao.id().equals(colecao.get().getUsuarioId())) {
             redirectAttributes.addFlashAttribute("mensagemErro", "Coleção não encontrada.");
             return "redirect:/colecoes";
         }
@@ -48,15 +53,17 @@ public class ColecaoController {
     }
 
     @PostMapping("/salvar")
-    public String salvar(@ModelAttribute Colecao colecao, RedirectAttributes redirectAttributes) {
-        colecaoService.save(colecao);
+    public String salvar(@ModelAttribute Colecao colecao, HttpSession session, RedirectAttributes redirectAttributes) {
+        UsuarioSessao sessao = (UsuarioSessao) session.getAttribute("usuarioLogado");
+        colecaoService.save(colecao, sessao.id());
         redirectAttributes.addFlashAttribute("mensagemSucesso", "Coleção salva com sucesso!");
         return "redirect:/colecoes";
     }
 
     @PostMapping("/excluir/{id}")
-    public String excluir(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        colecaoService.delete(id);
+    public String excluir(@PathVariable Long id, HttpSession session, RedirectAttributes redirectAttributes) {
+        UsuarioSessao sessao = (UsuarioSessao) session.getAttribute("usuarioLogado");
+        colecaoService.delete(id, sessao.id());
         redirectAttributes.addFlashAttribute("mensagemSucesso", "Coleção excluída com sucesso!");
         return "redirect:/colecoes";
     }

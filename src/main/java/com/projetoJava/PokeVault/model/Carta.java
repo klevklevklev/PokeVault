@@ -12,6 +12,7 @@ public class Carta {
     private String imagemUrl;
     private Integer hp;
     private Long colecaoId;
+    private Long usuarioId;
 
     public Carta() {
     }
@@ -23,6 +24,16 @@ public class Carta {
         this.imagemUrl = imagemUrl;
         this.hp = hp;
         this.colecaoId = colecaoId;
+    }
+
+    public Carta(String nome, String tipo, String raridade, String imagemUrl, Integer hp, Long colecaoId, Long usuarioId) {
+        this.nome = nome;
+        this.tipo = tipo;
+        this.raridade = raridade;
+        this.imagemUrl = imagemUrl;
+        this.hp = hp;
+        this.colecaoId = colecaoId;
+        this.usuarioId = usuarioId;
     }
 
     public Long getId() {
@@ -79,5 +90,13 @@ public class Carta {
 
     public void setColecaoId(Long colecaoId) {
         this.colecaoId = colecaoId;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 }

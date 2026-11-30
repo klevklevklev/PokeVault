@@ -11,6 +11,7 @@ public class Colecao {
     private String nome;
     private String descricao;
     private LocalDate dataLancamento;
+    private Long usuarioId;
 
     public Colecao() {
     }
@@ -19,6 +20,13 @@ public class Colecao {
         this.nome = nome;
         this.descricao = descricao;
         this.dataLancamento = dataLancamento;
+    }
+
+    public Colecao(String nome, String descricao, LocalDate dataLancamento, Long usuarioId) {
+        this.nome = nome;
+        this.descricao = descricao;
+        this.dataLancamento = dataLancamento;
+        this.usuarioId = usuarioId;
     }
 
     public Long getId() {
@@ -51,5 +59,13 @@ public class Colecao {
 
     public void setDataLancamento(LocalDate dataLancamento) {
         this.dataLancamento = dataLancamento;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 }

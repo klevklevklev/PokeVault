@@ -14,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.projetoJava.PokeVault.model.Carta;
 import com.projetoJava.PokeVault.model.MinhaCarta;
 import com.projetoJava.PokeVault.repository.CartaRepository;
 import com.projetoJava.PokeVault.repository.MinhaCartaRepository;
@@ -30,10 +31,16 @@ class MinhaCartaServiceTest {
     @InjectMocks
     private MinhaCartaService minhaCartaService;
 
+    private Carta cartaDoUsuario(Long id, Long usuarioId) {
+        Carta c = new Carta("Pikachu", "Elétrico", "Comum", null, 60, 1L, usuarioId);
+        c.setId(id);
+        return c;
+    }
+
     @Test
     void saveDeveLancarExcecaoParaQuantidadeInvalida() {
         MinhaCarta mc = new MinhaCarta(1L, 10L, 0, "Perfeito", LocalDate.now(), null);
-        when(cartaRepository.existsById(10L)).thenReturn(true);
+        when(cartaRepository.findById(10L)).thenReturn(Optional.of(cartaDoUsuario(10L, 1L)));
 
         assertThrows(IllegalArgumentException.class, () -> minhaCartaService.save(mc, 1L));
     }
@@ -41,7 +48,7 @@ class MinhaCartaServiceTest {
     @Test
     void saveDeveLancarExcecaoParaDataAnteriorA1996() {
         MinhaCarta mc = new MinhaCarta(1L, 10L, 1, "Perfeito", LocalDate.of(1995, 12, 31), null);
-        when(cartaRepository.existsById(10L)).thenReturn(true);
+        when(cartaRepository.findById(10L)).thenReturn(Optional.of(cartaDoUsuario(10L, 1L)));
 
         assertThrows(IllegalArgumentException.class, () -> minhaCartaService.save(mc, 1L));
     }
@@ -49,7 +56,7 @@ class MinhaCartaServiceTest {
     @Test
     void saveDeveLancarExcecaoParaDataFutura() {
         MinhaCarta mc = new MinhaCarta(1L, 10L, 1, "Perfeito", LocalDate.now().plusDays(1), null);
-        when(cartaRepository.existsById(10L)).thenReturn(true);
+        when(cartaRepository.findById(10L)).thenReturn(Optional.of(cartaDoUsuario(10L, 1L)));
 
         assertThrows(IllegalArgumentException.class, () -> minhaCartaService.save(mc, 1L));
     }
@@ -76,7 +83,7 @@ class MinhaCartaServiceTest {
         edicao.setId(5L);
 
         when(minhaCartaRepository.findById(5L)).thenReturn(Optional.of(existente));
-        when(cartaRepository.existsById(10L)).thenReturn(true);
+        when(cartaRepository.findById(10L)).thenReturn(Optional.of(cartaDoUsuario(10L, 1L)));
         when(minhaCartaRepository.save(edicao)).thenReturn(edicao);
 
         MinhaCarta salva = minhaCartaService.save(edicao, 1L);

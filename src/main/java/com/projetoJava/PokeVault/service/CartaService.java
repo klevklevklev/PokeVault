@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.projetoJava.PokeVault.model.Carta;
+import com.projetoJava.PokeVault.model.Colecao;
 import com.projetoJava.PokeVault.model.TipoCarta;
 import com.projetoJava.PokeVault.repository.CartaRepository;
 import com.projetoJava.PokeVault.repository.ColecaoRepository;
@@ -42,14 +43,14 @@ public class CartaService {
         this.minhaCartaRepository = minhaCartaRepository;
     }
 
-    public List<Carta> findAll() {
-        return cartaRepository.findAllByOrderByNomeAsc();
+    public List<Carta> findByUsuario(Long usuarioId) {
+        return cartaRepository.findByUsuarioIdOrderByNomeAsc(usuarioId);
     }
 
-    public List<Carta> findAllComFiltros(String tipo, String raridade, Long colecaoId) {
+    public List<Carta> findComFiltrosByUsuario(Long usuarioId, String tipo, String raridade, Long colecaoId) {
         String tipoParam = (tipo == null || tipo.isEmpty()) ? null : tipo;
         String raridadeParam = (raridade == null || raridade.isEmpty()) ? null : raridade;
-        return cartaRepository.findComFiltros(tipoParam, raridadeParam, colecaoId);
+        return cartaRepository.findComFiltros(usuarioId, tipoParam, raridadeParam, colecaoId);
     }
 
     public Optional<Carta> findById(Long id) {
@@ -79,8 +80,8 @@ public class CartaService {
                 .collect(Collectors.toMap(Carta::getId, Carta::getNome));
     }
 
-    public long count() {
-        return cartaRepository.count();
+    public long countByUsuario(Long usuarioId) {
+        return cartaRepository.countByUsuarioId(usuarioId);
     }
 
     public List<String> getTiposValidos() {
@@ -96,7 +97,16 @@ public class CartaService {
     }
 
     @Transactional
-    public Carta save(Carta carta) {
+    public Carta save(Carta carta, Long usuarioLogadoId) {
+        if (usuarioLogadoId == null) {
+            throw new IllegalArgumentException("Usuário inválido ou não autenticado.");
+        }
+        if (carta.getId() != null) {
+            Optional<Carta> existente = cartaRepository.findById(carta.getId());
+            if (existente.isEmpty() || !usuarioLogadoId.equals(existente.get().getUsuarioId())) {
+                throw new IllegalArgumentException("Carta não encontrada.");
+            }
+        }
         if (carta.getNome() == null || carta.getNome().trim().isEmpty()) {
             throw new IllegalArgumentException("O nome da carta é obrigatório.");
         }
@@ -115,7 +125,8 @@ public class CartaService {
         if (carta.getColecaoId() == null) {
             throw new IllegalArgumentException("A carta deve pertencer a uma coleção.");
         }
-        if (!colecaoRepository.existsById(carta.getColecaoId())) {
+        Optional<Colecao> colecaoOpt = colecaoRepository.findById(carta.getColecaoId());
+        if (colecaoOpt.isEmpty() || !usuarioLogadoId.equals(colecaoOpt.get().getUsuarioId())) {
             throw new IllegalArgumentException("A coleção selecionada não existe.");
         }
         if (carta.getHp() != null && carta.getHp() < 0) {
@@ -123,13 +134,14 @@ public class CartaService {
         }
 
         carta.setNome(carta.getNome().trim());
+        carta.setUsuarioId(usuarioLogadoId);
         return cartaRepository.save(carta);
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, Long usuarioLogadoId) {
         Optional<Carta> carta = cartaRepository.findById(id);
-        if (carta.isEmpty()) {
+        if (carta.isEmpty() || !usuarioLogadoId.equals(carta.get().getUsuarioId())) {
             throw new IllegalArgumentException("Carta não encontrada.");
         }
 
