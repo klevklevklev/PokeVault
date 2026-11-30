@@ -82,3 +82,4 @@ Com o PostgreSQL em execucao e as variaveis de ambiente configuradas, execute:
 ```cmd
 .\mvnw.cmd test
 ```
+AGORA VAI
